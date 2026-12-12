@@ -1,0 +1,188 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate themes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: JSON, JSONC and plist files parse
+        run: |
+          python3 - <<'EOF'
+          import json, plistlib, re, sys
+          from pathlib import Path
+          bad = 0
+          for p in Path('.').rglob('*.json'):
+              if 'node_modules' in p.parts:
+                  continue
+              try:
+                  json.loads(p.read_text(encoding='utf-8'))
+              except Exception as e:
+                  print(f'::error file={p}::{e}'); bad += 1
+          for p in Path('.').rglob('*.jsonc'):
+              text = re.sub(r'^\s*//.*$', '', p.read_text(encoding='utf-8'), flags=re.M)
+              try:
+                  json.loads(text)
+              except Exception as e:
+                  print(f'::error file={p}::{e}'); bad += 1
+          for p in Path('.').rglob('*.itermcolors'):
+              try:
+                  plistlib.loads(p.read_bytes())
+              except Exception as e:
+                  print(f'::error file={p}::{e}'); bad += 1
+          sys.exit(1 if bad else 0)
+          EOF
+
+      - name: Every color surface matches the Windows Terminal scheme
+        run: |
+          python3 - <<'EOF'
+          import json, plistlib, sys
+          from pathlib import Path
+          s = json.loads(Path('terminal/cyberpunkplusplus.scheme.json').read_text())
+          ansi = ['black','red','green','yellow','blue','purple','cyan','white',
+                  'brightBlack','brightRed','brightGreen','brightYellow','brightBlue','brightPurple','brightCyan','brightWhite']
+          # iTerm2
+          it = plistlib.loads(Path('iterm2/CyberPunk++.itermcolors').read_bytes())
+          def hx(c): return '#' + ''.join(f"{round(c[k]*255):02X}" for k in ('Red Component','Green Component','Blue Component'))
+          pairs = [(f'Ansi {i} Color', k) for i, k in enumerate(ansi)] + [
+              ('Background Color','background'), ('Foreground Color','foreground'),
+              ('Cursor Color','cursorColor'), ('Selection Color','selectionBackground')]
+          bad = [f'iTerm2 {a}: {hx(it[a])} != {s[b]}' for a, b in pairs if hx(it[a]) != s[b].upper()]
+          # VS Code integrated terminal
+          vs = json.loads(Path('vscode/themes/cyberpunkplusplus-color-theme.json').read_text())['colors']
+          vsnames = ['Black','Red','Green','Yellow','Blue','Magenta','Cyan','White']
+          for i, k in enumerate(ansi):
+              key = ('terminal.ansiBright' if i >= 8 else 'terminal.ansi') + vsnames[i % 8]
+              if vs[key].upper() != s[k].upper():
+                  bad.append(f'VS Code {key}: {vs[key]} != {s[k]}')
+          for b in bad: print('::error::' + b)
+          print(f'checked {len(pairs)} iTerm2 slots and 16 VS Code terminal slots')
+          sys.exit(1 if bad else 0)
+          EOF
+
+      - name: Generated VS Code files are up to date
+        run: |
+          python3 vscode/tools/build.py
+          git diff --exit-code -- vscode/themes vscode/settings-snippet \
+            || { echo "::error::Run 'python3 vscode/tools/build.py' and commit the result."; exit 1; }
+
+      - name: Icon theme references resolve
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          from pathlib import Path
+          base = Path('vscode/icons')
+          t = json.loads((base / 'cyberpunkplusplus-icon-theme.json').read_text())
+          defs = t['iconDefinitions']
+          refs = {t[k] for k in ('file','folder','folderExpanded','rootFolder','rootFolderExpanded')}
+          for k in ('languageIds','fileExtensions','fileNames','folderNames','folderNamesExpanded'):
+              refs |= set(t.get(k, {}).values())
+          missing = sorted(refs - set(defs)) + [d['iconPath'] for d in defs.values() if not (base / d['iconPath']).exists()]
+          for m in missing: print('::error::missing icon ' + m)
+          print(f'{len(defs)} icons, {len(refs)} referenced')
+          sys.exit(1 if missing else 0)
+          EOF
+
+  zsh:
+    name: zsh theme
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install zsh
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh
+      - name: Syntax check
+        run: zsh -n zsh/cyberpunkplusplus.zsh-theme
+      - name: Prompt width regression test
+        run: zsh -f tests/zsh-prompt-width.zsh
+
+  powershell:
+    name: Installer (${{ matrix.shell }})
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shell: [pwsh, powershell]
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PSScriptAnalyzer
+        if: matrix.shell == 'pwsh'
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $issues = Invoke-ScriptAnalyzer -Path . -Recurse -Severity Error
+          $issues | Format-Table -AutoSize
+          if ($issues) { exit 1 }
+
+      - name: Install Oh My Posh
+        run: |
+          [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+          Set-ExecutionPolicy Bypass -Scope Process -Force
+          Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://ohmyposh.dev/install.ps1'))
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $env:LOCALAPPDATA 'Programs\oh-my-posh\bin')
+
+      - name: Installer dry run against mock files
+        run: |
+          $mock = Join-Path $env:RUNNER_TEMP 'mock'
+          New-Item -ItemType Directory -Path $mock -Force | Out-Null
+          @'
+          // generated by Windows Terminal
+          {
+              "profiles": { "defaults": {}, "list": [ { "name": "PowerShell" }, ] },
+              "schemes": [],
+          }
+          '@ | Set-Content -Path "$mock\settings.json"
+          'Set-Alias ll Get-ChildItem' | Set-Content -Path "$mock\profile.ps1"
+          $before = Get-FileHash "$mock\settings.json", "$mock\profile.ps1"
+
+          .\Install-CyberPunkPlusPlus.ps1 -Yes -WhatIf -ProfilePath "$mock\profile.ps1" -TerminalSettingsPath "$mock\settings.json"
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Installer exited with $LASTEXITCODE" }
+
+          $after = Get-FileHash "$mock\settings.json", "$mock\profile.ps1"
+          if (Compare-Object $before.Hash $after.Hash) { throw '-WhatIf changed files' }
+          'WhatIf run left every file untouched'
+
+      - name: Installer real run against mock files
+        run: |
+          $mock = Join-Path $env:RUNNER_TEMP 'mock'
+          .\Install-CyberPunkPlusPlus.ps1 -Yes -ProfilePath "$mock\profile.ps1" -TerminalSettingsPath "$mock\settings.json"
+          if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "Installer exited with $LASTEXITCODE" }
+
+          $settings = Get-Content "$mock\settings.json" -Raw | ConvertFrom-Json
+          if (-not ($settings.schemes | Where-Object name -eq 'CyberPunk++')) { throw 'Scheme not added' }
+          if ($settings.profiles.defaults.colorScheme -ne 'CyberPunk++') { throw 'Scheme not applied as default' }
+          if (-not (Select-String -Path "$mock\profile.ps1" -SimpleMatch '# >>> CyberPunk++')) { throw 'Profile block missing' }
+
+          # Second run must not duplicate the managed block
+          .\Install-CyberPunkPlusPlus.ps1 -Yes -ProfilePath "$mock\profile.ps1" -TerminalSettingsPath "$mock\settings.json"
+          $count = (Select-String -Path "$mock\profile.ps1" -SimpleMatch '# >>> CyberPunk++').Count
+          if ($count -ne 1) { throw "Managed block appears $count times" }
+          'Installer is idempotent'
+
+  vscode:
+    name: Package VS Code extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: vsce package
+        working-directory: vscode
+        run: npx --yes @vscode/vsce@3 package --out cyberpunkplusplus.vsix
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyberpunkplusplus-vsix
+          path: vscode/cyberpunkplusplus.vsix

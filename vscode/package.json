@@ -1,0 +1,52 @@
+{
+  "name": "cyberpunkplusplus",
+  "displayName": "CyberPunk++",
+  "description": "Neon cyberpunk color theme with recolored Catppuccin file icons, matching the CyberPunk++ Windows Terminal, iTerm2, Oh My Posh and zsh themes.",
+  "version": "1.0.0",
+  "publisher": "mgmourad",
+  "author": "Mohammed Mourad",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mgmourad/cyberpunkplusplus"
+  },
+  "homepage": "https://github.com/mgmourad/cyberpunkplusplus#readme",
+  "bugs": {
+    "url": "https://github.com/mgmourad/cyberpunkplusplus/issues"
+  },
+  "engines": {
+    "vscode": "^1.83.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "cyberpunk",
+    "neon",
+    "dark",
+    "theme",
+    "icon-theme",
+    "catppuccin"
+  ],
+  "galleryBanner": {
+    "color": "#1C1730",
+    "theme": "dark"
+  },
+  "contributes": {
+    "themes": [
+      {
+        "id": "CyberPunk++",
+        "label": "CyberPunk++",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cyberpunkplusplus-color-theme.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "cyberpunkplusplus-icons",
+        "label": "CyberPunk++ Icons",
+        "path": "./icons/cyberpunkplusplus-icon-theme.json"
+      }
+    ]
+  }
+}

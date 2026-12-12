@@ -1,0 +1,201 @@
+{
+  "$schema": "https://raw.githubusercontent.com/JanDeDobbeleer/oh-my-posh/main/themes/schema.json",
+  "version": 3,
+  "final_space": true,
+  "console_title_template": "{{ .UserName }}@{{ .HostName }} :: {{ .Folder }}",
+  "palette": {
+    "void": "#0d0221",
+    "grid": "#3a1c5c",
+    "chrome": "#d1f7ff",
+    "neon_pink": "#ff2a6d",
+    "neon_cyan": "#05d9e8",
+    "neon_yellow": "#f9f002",
+    "neon_purple": "#b026ff",
+    "neon_green": "#00ff9f",
+    "neon_orange": "#ff6c11"
+  },
+  "blocks": [
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:neon_cyan",
+          "template": "╭─"
+        },
+        {
+          "type": "os",
+          "style": "diamond",
+          "leading_diamond": "",
+          "foreground": "p:neon_cyan",
+          "background": "p:void",
+          "template": " {{ .Icon }} "
+        },
+        {
+          "type": "root",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:void",
+          "background": "p:neon_yellow",
+          "template": "  ROOT "
+        },
+        {
+          "type": "session",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:void",
+          "background": "p:neon_pink",
+          "background_templates": [
+            "{{ if .SSHSession }}p:neon_orange{{ end }}"
+          ],
+          "template": "  <b>{{ .UserName }}</b>@ {{ .HostName }}{{ if .SSHSession }}  SSH{{ end }} "
+        },
+        {
+          "type": "path",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:chrome",
+          "background": "p:neon_purple",
+          "template": "  {{ .Path }} ",
+          "options": {
+            "style": "agnoster_short",
+            "max_depth": 4,
+            "folder_separator_icon": "  ",
+            "home_icon": "~"
+          }
+        },
+        {
+          "type": "git",
+          "style": "powerline",
+          "powerline_symbol": "",
+          "foreground": "p:void",
+          "background": "p:neon_cyan",
+          "background_templates": [
+            "{{ if and (gt .Ahead 0) (gt .Behind 0) }}p:neon_orange{{ end }}",
+            "{{ if or (.Working.Changed) (.Staging.Changed) }}p:neon_yellow{{ end }}",
+            "{{ if or (gt .Ahead 0) (gt .Behind 0) }}p:neon_pink{{ end }}"
+          ],
+          "template": " {{ .UpstreamIcon }} {{ .HEAD }}{{ if .BranchStatus }} {{ .BranchStatus }}{{ end }}{{ if .Working.Changed }}  {{ .Working.String }}{{ end }}{{ if and (.Working.Changed) (.Staging.Changed) }} |{{ end }}{{ if .Staging.Changed }}  {{ .Staging.String }}{{ end }}{{ if gt .StashCount 0 }}  {{ .StashCount }}{{ end }} ",
+          "options": {
+            "branch_icon": " ",
+            "branch_identical_icon": "≡",
+            "branch_ahead_icon": "↑",
+            "branch_behind_icon": "↓",
+            "branch_gone_icon": "≢"
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "right",
+      "filler": "<#3a1c5c>─</>",
+      "segments": [
+        {
+          "type": "executiontime",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:void",
+          "background": "p:neon_yellow",
+          "template": "  {{ .FormattedMs }} ",
+          "options": {
+            "always_enabled": true,
+            "style": "austin"
+          }
+        },
+        {
+          "type": "status",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:void",
+          "background": "p:neon_green",
+          "background_templates": [
+            "{{ if gt .Code 0 }}p:neon_pink{{ end }}"
+          ],
+          "template": "{{ if gt .Code 0 }}  ERR {{ .Code }} {{ else }}  OK {{ end }}",
+          "options": {
+            "always_enabled": true
+          }
+        },
+        {
+          "type": "sysinfo",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:chrome",
+          "background": "p:neon_purple",
+          "background_templates": [
+            "{{ if gt .PhysicalPercentUsed 85.0 }}p:neon_pink{{ end }}"
+          ],
+          "template": "  {{ if .Env.POSH_CPU }}{{ .Env.POSH_CPU }}%{{ else }}{{ round .Load1 .Precision }}{{ end }}  {{ round .PhysicalPercentUsed .Precision }}% ",
+          "options": {
+            "precision": 0
+          }
+        },
+        {
+          "type": "battery",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:void",
+          "background": "p:neon_cyan",
+          "background_templates": [
+            "{{ if eq \"Charging\" .State.String }}p:neon_green{{ end }}",
+            "{{ if lt (float64 .Percentage) 20.0 }}p:neon_pink{{ end }}",
+            "{{ if lt (float64 .Percentage) 50.0 }}p:neon_yellow{{ end }}"
+          ],
+          "template": "{{ if not .Error }} {{ .Icon }}{{ round .Percentage 0 }}% {{ end }}",
+          "options": {
+            "charging_icon": " ",
+            "discharging_icon": " ",
+            "charged_icon": " ",
+            "not_charging_icon": " "
+          }
+        },
+        {
+          "type": "time",
+          "style": "diamond",
+          "leading_diamond": " ",
+          "trailing_diamond": "",
+          "foreground": "p:void",
+          "background": "p:neon_pink",
+          "template": "  {{ .CurrentDate | date .Format }} ",
+          "options": {
+            "time_format": "Mon 02 Jan 15:04:05"
+          }
+        }
+      ]
+    },
+    {
+      "type": "prompt",
+      "alignment": "left",
+      "newline": true,
+      "segments": [
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:neon_cyan",
+          "template": "╰─"
+        },
+        {
+          "type": "text",
+          "style": "plain",
+          "foreground": "p:neon_green",
+          "foreground_templates": [
+            "{{ if gt .Code 0 }}p:neon_pink{{ end }}"
+          ],
+          "template": "❯❯"
+        }
+      ]
+    }
+  ],
+  "secondary_prompt": {
+    "background": "transparent",
+    "foreground": "p:neon_purple",
+    "template": "╰─❯ "
+  }
+}
