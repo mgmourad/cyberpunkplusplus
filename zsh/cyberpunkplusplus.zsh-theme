@@ -30,11 +30,11 @@ CP_C=(
 )
 
 # ------------------------------------------------------------------ glyphs
-typeset -g CP_SEP=$'\ue0bc'       # slanted powerline separator (left side, chip ends)
-typeset -g CP_LEAD=$'\ue0ba'      # slanted leading diamond (chip starts)
-typeset -g CP_PATHSEP=$'\ue0bb'   # thin slanted path separator
-typeset -g CP_TOP=$'\u256d\u2500' CP_BOT=$'\u2570\u2500' CP_ARROW=$'\u276f\u276f'
-typeset -g CP_FILL=$'\u2500'
+typeset -g CP_SEP=$'\xee\x82\xbc'       # slanted powerline separator (left side, chip ends)
+typeset -g CP_LEAD=$'\xee\x82\xba'      # slanted leading diamond (chip starts)
+typeset -g CP_PATHSEP=$'\xee\x82\xbb'   # thin slanted path separator
+typeset -g CP_TOP=$'\xe2\x95\xad\xe2\x94\x80' CP_BOT=$'\xe2\x95\xb0\xe2\x94\x80' CP_ARROW=$'\xe2\x9d\xaf\xe2\x9d\xaf'
+typeset -g CP_FILL=$'\xe2\x94\x80'
 
 # ------------------------------------------------------------------ state
 typeset -g  CP_CMD_START='' CP_EXEC='0ms' CP_PROMPT=''
@@ -80,17 +80,17 @@ _cp_fmt_ms() {
 # ==============================================================================
 
 _cp_os_icon() {
-  if [[ $OSTYPE == darwin* ]]; then CP_OS_ICON=$'\uf179'; return; fi
+  if [[ $OSTYPE == darwin* ]]; then CP_OS_ICON=$'\xef\x85\xb9'; return; fi
   local id=''
   [[ -r /etc/os-release ]] && id=${${(M)${(f)"$(</etc/os-release)"}:#ID=*}#ID=}
   id=${id//\"/}
   case $id in
-    ubuntu)              CP_OS_ICON=$'\uf31b' ;;
-    debian)              CP_OS_ICON=$'\uf306' ;;
-    fedora)              CP_OS_ICON=$'\uf30a' ;;
-    arch)                CP_OS_ICON=$'\uf303' ;;
-    rhel|centos|rocky)   CP_OS_ICON=$'\uf316' ;;
-    *)                   CP_OS_ICON=$'\uf17c' ;;
+    ubuntu)              CP_OS_ICON=$'\xef\x8c\x9b' ;;
+    debian)              CP_OS_ICON=$'\xef\x8c\x86' ;;
+    fedora)              CP_OS_ICON=$'\xef\x8c\x8a' ;;
+    arch)                CP_OS_ICON=$'\xef\x8c\x83' ;;
+    rhel|centos|rocky)   CP_OS_ICON=$'\xef\x8c\x96' ;;
+    *)                   CP_OS_ICON=$'\xef\x85\xbc' ;;
   esac
 }
 
@@ -194,25 +194,25 @@ _cp_git() {
   # HEAD context: rebase / merge / cherry-pick / revert / detached / branch
   local headtxt
   _cp_esc "$head"; local safe_head=$REPLY
-  if   [[ -d $gd/rebase-merge || -d $gd/rebase-apply ]]; then headtxt=$'\ue728 '"$safe_head"
-  elif [[ -f $gd/MERGE_HEAD ]];       then headtxt=$'\ue727 '"$safe_head"
-  elif [[ -f $gd/CHERRY_PICK_HEAD ]]; then headtxt=$'\ue29b '"$safe_head"
-  elif [[ -f $gd/REVERT_HEAD ]];      then headtxt=$'\uf0e2 '"$safe_head"
-  elif [[ $head == '(detached)' ]];   then headtxt=$'\uf417 '"${oid[1,7]}"
-  else                                     headtxt=$'\ue725 '"$safe_head"
+  if   [[ -d $gd/rebase-merge || -d $gd/rebase-apply ]]; then headtxt=$'\xee\x9c\xa8 '"$safe_head"
+  elif [[ -f $gd/MERGE_HEAD ]];       then headtxt=$'\xee\x9c\xa7 '"$safe_head"
+  elif [[ -f $gd/CHERRY_PICK_HEAD ]]; then headtxt=$'\xee\x8a\x9b '"$safe_head"
+  elif [[ -f $gd/REVERT_HEAD ]];      then headtxt=$'\xef\x83\xa2 '"$safe_head"
+  elif [[ $head == '(detached)' ]];   then headtxt=$'\xef\x90\x97 '"${oid[1,7]}"
+  else                                     headtxt=$'\xee\x9c\xa5 '"$safe_head"
   fi
 
   # Branch status: identical / ahead / behind / gone
   local bstat=''
   if [[ -n $upstream && -z $ab ]]; then
-    bstat=$'\u2262'
+    bstat=$'\xe2\x89\xa2'
   elif [[ -n $ab ]]; then
     if (( ahead == 0 && behind == 0 )); then
-      bstat=$'\u2261'
+      bstat=$'\xe2\x89\xa1'
     else
-      (( ahead ))  && bstat+=$'\u2191'"$ahead"
+      (( ahead ))  && bstat+=$'\xe2\x86\x91'"$ahead"
       (( ahead && behind )) && bstat+=' '
-      (( behind )) && bstat+=$'\u2193'"$behind"
+      (( behind )) && bstat+=$'\xe2\x86\x93'"$behind"
     fi
   fi
 
@@ -220,13 +220,13 @@ _cp_git() {
   local remote=${upstream%%/*}; [[ -z $remote ]] && remote=origin
   local url=$(git config --get "remote.$remote.url" 2>/dev/null) icon
   case $url in
-    *github.com*)                       icon=$'\uf408' ;;
-    *gitlab*)                           icon=$'\uf296' ;;
-    *bitbucket*)                        icon=$'\uf171' ;;
-    *dev.azure.com*|*visualstudio.com*) icon=$'\uebe8' ;;
-    *codecommit*)                       icon=$'\uf270' ;;
-    *codeberg*)                         icon=$'\uf330' ;;
-    *)                                  icon=$'\ue5fb' ;;
+    *github.com*)                       icon=$'\xef\x90\x88' ;;
+    *gitlab*)                           icon=$'\xef\x8a\x96' ;;
+    *bitbucket*)                        icon=$'\xef\x85\xb1' ;;
+    *dev.azure.com*|*visualstudio.com*) icon=$'\xee\xaf\xa8' ;;
+    *codecommit*)                       icon=$'\xef\x89\xb0' ;;
+    *codeberg*)                         icon=$'\xef\x8c\xb0' ;;
+    *)                                  icon=$'\xee\x97\xbb' ;;
   esac
 
   local -i stash=$(git rev-list --walk-reflogs --count refs/stash 2>/dev/null || print 0)
@@ -239,10 +239,10 @@ _cp_git() {
 
   local txt=" $icon $headtxt"
   [[ -n $bstat ]] && txt+=" $bstat"
-  [[ -n $work ]]  && txt+=$' \uf044'"$work"
+  [[ -n $work ]]  && txt+=$' \xef\x81\x84'"$work"
   [[ -n $work && -n $stage ]] && txt+=' |'
-  [[ -n $stage ]] && txt+=$' \uf046'"$stage"
-  (( stash ))     && txt+=$' \uf01c '"$stash"
+  [[ -n $stage ]] && txt+=$' \xef\x81\x86'"$stage"
+  (( stash ))     && txt+=$' \xef\x80\x9c '"$stash"
   CP_GIT="$txt "
 
   # Background: diverged > dirty > ahead/behind > clean (same order as the omp.json)
@@ -255,6 +255,7 @@ _cp_git() {
 
 # agnoster_short path: anchor (~ or first folder) + .. + last N folders
 _cp_path() {
+  local -i depth=${1:-$CP_PATH_MAX_DEPTH}
   local p=$PWD anchor rel
   if   [[ $p == $HOME ]]; then REPLY='~'; return
   elif [[ $p == / ]];     then REPLY='/'; return
@@ -265,8 +266,11 @@ _cp_path() {
     [[ $rel == ${p#/} ]] && rel=''
   fi
   local -a parts=(${(s:/:)rel}) show
-  if (( ${#parts} > CP_PATH_MAX_DEPTH )); then
-    show=($anchor '..' ${parts[-CP_PATH_MAX_DEPTH,-1]})
+  if (( depth <= 0 )); then
+    # Last resort on very narrow terminals: just the current folder
+    show=(${${parts[-1]}:-$anchor})
+  elif (( ${#parts} > depth )); then
+    show=($anchor '..' ${parts[-depth,-1]})
   else
     show=($anchor $parts)
   fi
@@ -300,45 +304,54 @@ _cp_compose() {
 
   # ---------------- left: os, root, session, path, git
   seg+=($CP_C[void] $CP_C[cyan] " $CP_OS_ICON ")
-  (( EUID == 0 )) && seg+=($CP_C[yellow] $CP_C[void] $' \uf0e7 ROOT ')
+  (( EUID == 0 )) && seg+=($CP_C[yellow] $CP_C[void] $' \xef\x83\xa7 ROOT ')
   if [[ -n $SSH_CONNECTION ]]; then
-    seg+=($CP_C[orange] $CP_C[void] $' \uf007 %B%n%b@\uf109 %m \uf489 SSH ')
+    seg+=($CP_C[orange] $CP_C[void] $' \xef\x80\x87 %B%n%b@\xef\x84\x89 %m \xef\x92\x89 SSH ')
   else
-    seg+=($CP_C[pink]   $CP_C[void] $' \uf007 %B%n%b@\uf109 %m ')
+    seg+=($CP_C[pink]   $CP_C[void] $' \xef\x80\x87 %B%n%b@\xef\x84\x89 %m ')
   fi
-  _cp_path
-  seg+=($CP_C[purple] $CP_C[chrome] $' \uf07c '"$REPLY ")
-  [[ -n $CP_GIT ]] && seg+=($CP_GIT_BG $CP_C[void] "$CP_GIT")
-
-  _cp_render_left $seg
-  local left="%F{$CP_C[cyan]}$CP_TOP%f$REPLY"
+  # Collapse the path one folder at a time until the left chain fits the terminal
+  local -a base=($seg) full
+  local left
+  local -i depth=CP_PATH_MAX_DEPTH
+  while true; do
+    _cp_path $depth
+    full=($base $CP_C[purple] $CP_C[chrome] $' \xef\x81\xbc '"$REPLY ")
+    [[ -n $CP_GIT ]] && full+=($CP_GIT_BG $CP_C[void] "$CP_GIT")
+    _cp_render_left $full
+    left="%F{$CP_C[cyan]}$CP_TOP%f$REPLY"
+    (( depth <= 0 )) && break
+    _cp_width "$left"
+    (( REPLY <= COLUMNS - CP_RIGHT_MARGIN )) && break
+    (( depth-- ))
+  done
 
   # ---------------- right: exec time, status, sysinfo, battery, clock
   local -A chips
   local k
-  _cp_chip $CP_C[yellow] $CP_C[void] $' \uf252 '"$CP_EXEC "; chips[exec]=$REPLY
+  _cp_chip $CP_C[yellow] $CP_C[void] $' \xef\x89\x92 '"$CP_EXEC "; chips[exec]=$REPLY
 
   if (( CP_EXIT > 0 )); then
-    _cp_chip $CP_C[pink]  $CP_C[void] $' \uf00d ERR '"$CP_EXIT "
+    _cp_chip $CP_C[pink]  $CP_C[void] $' \xef\x80\x8d ERR '"$CP_EXIT "
   else
-    _cp_chip $CP_C[green] $CP_C[void] $' \uf00c OK '
+    _cp_chip $CP_C[green] $CP_C[void] $' \xef\x80\x8c OK '
   fi
   chips[status]=$REPLY
 
   if [[ -n $CP_CPU || -n $CP_RAM ]]; then
     local sbg=$CP_C[purple]
     (( ${CP_RAM:-0} > CP_RAM_ALERT )) && sbg=$CP_C[pink]
-    _cp_chip $sbg $CP_C[chrome] $' \uf4bc '"${CP_CPU:-0}%% "$'\uefc5 '"${CP_RAM:-0}%% "
+    _cp_chip $sbg $CP_C[chrome] $' \xef\x92\xbc '"${CP_CPU:-0}%% "$'\xee\xbf\x85 '"${CP_RAM:-0}%% "
     chips[sysinfo]=$REPLY
   fi
 
   if (( CP_BAT_PCT >= 0 )); then
     local bbg=$CP_C[cyan] bicon
     case $CP_BAT_STATE in
-      charging)    bicon=$'\uf0e7' ;;
-      discharging) bicon=$'\uf241' ;;
-      full)        bicon=$'\uf240' ;;
-      *)           bicon=$'\uf1e6' ;;
+      charging)    bicon=$'\xef\x83\xa7' ;;
+      discharging) bicon=$'\xef\x89\x81' ;;
+      full)        bicon=$'\xef\x89\x80' ;;
+      *)           bicon=$'\xef\x87\xa6' ;;
     esac
     if   [[ $CP_BAT_STATE == charging ]]; then bbg=$CP_C[green]
     elif (( CP_BAT_PCT < 20 ));           then bbg=$CP_C[pink]
@@ -348,7 +361,7 @@ _cp_compose() {
     chips[battery]=$REPLY
   fi
 
-  _cp_chip $CP_C[pink] $CP_C[void] $' \uf073 %D{'"$CP_TIME_FORMAT"'} '
+  _cp_chip $CP_C[pink] $CP_C[void] $' \xef\x81\xb3 %D{'"$CP_TIME_FORMAT"'} '
   chips[clock]=$REPLY
 
   # ---------------- fit to terminal width
@@ -423,4 +436,4 @@ add-zsh-hook precmd _cp_title
 # execute under prompt_subst.
 PROMPT='${CP_PROMPT}'
 RPROMPT=''
-PROMPT2="%F{$CP_C[purple]}${CP_BOT}"$'\u276f'"%f "
+PROMPT2="%F{$CP_C[purple]}${CP_BOT}"$'\xe2\x9d\xaf'"%f "

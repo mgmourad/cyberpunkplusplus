@@ -128,7 +128,9 @@ CP_SET_TITLE=false             # leave the window title to oh-my-zsh
 
 - **One git call per prompt:** `git status --porcelain=v2 --branch` is parsed in pure zsh, plus cheap lookups for stash count and remote host.
 - **CPU and RAM:** `/proc/stat` deltas and `MemAvailable` on Linux; `ps` and `vm_stat` on macOS. Battery comes from `pmset` or `/sys/class/power_supply` and is cached.
-- **Right-aligned first line:** zsh's `RPROMPT` only attaches to the last prompt line, so the theme measures both sides and draws the filler itself, re-flowing on window resize. On narrow terminals, chips drop in priority order (battery, sysinfo, clock, exec time, status).
+- **Right-aligned first line:** zsh's `RPROMPT` only attaches to the last prompt line, so the theme measures both sides and draws the filler itself, re-flowing on window resize.
+- **Narrow terminals:** right-side chips drop in priority order (battery, sysinfo, clock, exec time, status), and the path collapses one folder at a time, down to just the current folder, until the line fits.
+- **Any locale:** glyphs are stored as UTF-8 byte escapes, so the theme still loads in a non-UTF-8 locale such as `LANG=C` on a remote server.
 - **Injection-safe:** dynamic content is rendered into a variable and referenced as `PROMPT='${CP_PROMPT}'`, with `%` escaped, so a branch named `$(rm -rf ~)` can never execute under `prompt_subst`.
 - **Accurate exit codes:** the theme's `precmd` hook runs first, before any plugin can overwrite `$?`.
 
@@ -198,6 +200,12 @@ Fixed in the current theme. Older versions stripped `%`-codes before expanding t
 </details>
 
 <details>
+<summary><b>zsh: <code>character not in range</code> when the theme loads</b></summary>
+
+Older versions wrote glyphs as `\u` escapes, which zsh only accepts in a UTF-8 locale, so the theme failed to load on machines with `LANG=C`. Update to the current theme. For correct icon widths, also use a UTF-8 locale (for example `export LANG=en_US.UTF-8`).
+</details>
+
+<details>
 <summary><b>zsh: <code>command not found: ^M</code></b></summary>
 
 The theme was checked out with Windows line endings. This repo's `.gitattributes` pins `*.zsh-theme` to LF; re-clone, or run `dos2unix` on the file.
@@ -249,7 +257,7 @@ The VS Code color theme and settings snippet are generated from `terminal/cyberp
 - Validates every JSON, JSONC, and plist file.
 - Verifies that the iTerm2 scheme and the VS Code terminal colors match the Windows Terminal scheme exactly.
 - Fails if the generated VS Code files are out of date, or if any icon reference is broken.
-- Syntax-checks the zsh theme and runs the prompt-width regression test.
+- Syntax-checks the zsh theme, runs the prompt-width regression test at widths from 80 to 220 columns, and checks that the theme loads under a non-UTF-8 locale.
 - Runs PSScriptAnalyzer, then exercises the installer against mock files in **both** Windows PowerShell 5.1 and PowerShell 7: a `-WhatIf` run must change nothing, a real run must apply the scheme and profile block, and a second run must not duplicate anything.
 - Packages the VS Code extension.
 
