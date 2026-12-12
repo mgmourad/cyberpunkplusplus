@@ -1,0 +1,24 @@
+# CyberPunk++ for Ghostty
+# Generated from terminal/cyberpunkplusplus.scheme.json. Do not edit by hand.
+background = #1C1730
+foreground = #FFF1C2
+cursor-color = #21F6BC
+cursor-text = #1C1730
+selection-background = #FF8D08
+selection-foreground = #1C1730
+palette = 0=#754670
+palette = 1=#FF7092
+palette = 2=#00FBAC
+palette = 3=#FFC529
+palette = 4=#00BFFF
+palette = 5=#DF95FF
+palette = 6=#86CBFE
+palette = 7=#FFFFFF
+palette = 8=#85469C
+palette = 9=#FF8AA4
+palette = 10=#21F6BC
+palette = 11=#FFD557
+palette = 12=#1BCCFD
+palette = 13=#E6AEFE
+palette = 14=#99D6FC
+palette = 15=#FFFFFF
